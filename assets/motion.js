@@ -163,7 +163,7 @@ function knockdown(start,bot,t){
  const rotation=orient(s*angle,0);
  const landing=clamp((t-.572)/.24),bounce=.112*sin(PI*landing);
  const drift=(1-(1-clamp(t/.72))**2)*.93;
- const centre=clamp(root[0]+s*drift,-1.924,1.924);
+ const centre=root[0]+s*drift;
  const result=folded.map((b,i)=>{
   const delta=turn(rotation,sub(b,folded[0]));
   const q=product(rotation,b.slice(3,7));
@@ -180,3 +180,7 @@ function knockdown(start,bot,t){
  for(const v of result)v[2]+=rise;
  return result
 }
+attacks.overhead=[finish(0,true),[.19,.007,.734,-24,-148,-.248,.32,.13,.41,-.46,.123,.42,.123,46],
+ [.34,.033,1.064,-9,-123,-.17,.4,.093,.525,-.39,.248,.397,.283,39],
+ [.565,-.148,.705,-48,-171,-.263,-.026,-.55,-.176,-.56,.123,.45,.123,-123],
+ [.71,-.126,.675,-42,-165,-.297,-.2,-.495,-.29,-.56,.123,.45,.123,-144],finish(1.13,true)];

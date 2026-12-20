@@ -1,39 +1,23 @@
-# Counter
+# Counter 2.0 • The Long Road
 
-A single-player 3D fighting prototype. Rin faces Kobalt in a 60-second round. The standalone Android package uses the device WebView to draw the two fighters in WebGL. All geometry and animation are bundled. No network permission, analytics, account or server.
+A single-player, offline, landscape 3D fighting game. Rin battles successive Kobalt units along a scrolling road. All 100 levels are open. Level N contains N successive opponents. Five palettes alternate as the campaign proceeds. Later encounters increase health and attack speed, and overhead attacks join slashes and thrusts from level 3.
 
-## Play
+## Playing
 
-Start with **Fight** or choose **Watch Demo** to see the ten-second choreography in real time. Hold Guard as the robot raises the blade. Approach until Throw lights up, then tap it to perform a suplex. The throw has a four-second cooldown. Use pause to stop the timer or Rematch to reset.
+Tap Fight or choose a level. Drag the circular stick left or right to run. Hold towards a close opponent to pass through with a vault. They turn and pursue. Up triggers a jump kick and down guards. The right-hand controls are jump, punch, kick, guard and throw. Queue another punch during recovery for an uppercut. The burst icon lights up in throw range.
 
-| Touch | Keyboard |
-| --- | --- |
-| Left / right | A / D or arrow keys |
-| Guard | Hold S |
-| Punch | J |
-| Kick | K |
-| Jump kick | Space |
-| Throw | L |
-| Start / pause | Enter / Escape |
+After a knockout, walk right to meet the next opponent. When close to a green kit, tap the plus to heal by up to 40 HP. At full health one kit can be stored. Leaving a kit behind is allowed. The campaign saves encounter checkpoints locally, not live mid-fight state. A loss restarts that level. Choosing a different level replaces the active checkpoint. The controls panel contains the soundtrack credit. Sound can be toggled on the title or pause menu.
 
-## Run and test
+Keyboard controls are A/D or arrow keys, S for guard, J for punch, K for kick, Space for jump, L for throw, H to heal, Escape to pause, Enter to resume.
 
-Open assets/index.html in a WebGL-enabled browser. The game is landscape. The Android build targets API 35 and requires Android 8 or later with a working WebGL-enabled Android System WebView.
+## Development
 
-Run `node test.cjs` with Node 20 or newer for the gameplay simulation. This uses stubbed DOM, audio and WebGL interfaces and exercises action transitions and draw submission. It does not replace a device test.
+Open assets/index.html in a WebGL browser. The Android package requires Android 8 or later with a WebGL-capable Android System WebView. It uses bundled assets and no network permission. Blender-origin geometry is indexed, and action curves, two-bone inverse kinematics and quaternion interpolation drive movement.
 
-## Android build
+Run node test.cjs for simulated gameplay and campaign checks. These include 5,050 encounter transitions with forced knockouts, actual combat simulation, healing, retreat, pursuit, and retry. The tests do not benchmark phones. For a local Android test build install Java 17, zip, Android SDK platform 35 and Build Tools 35.0.0. Set ANDROID_HOME and run bash build.sh. The unsigned source tree contains no signing credentials. CI generates temporary test keys. Uninstall differently signed earlier releases before installing. This clears local saves.
 
-Push the source tree including .github/workflows/android.yml to GitHub. Open Actions, Build Counter APK, then the most recent successful run. Download Counter-Android and extract Counter.apk. The workflow also supports manual dispatch. It compiles the Java launcher and packages the WebGL assets using Android SDK Build Tools.
+GitHub Actions builds the signed test APK on push. Download Counter-Android from a successful run. A manual run or a commit containing [capture] also runs the packaged web game in headless Chrome and records a scripted fixed-step playthrough. The frame sequence is sampled at 30 fps and does not measure hardware frame rate.
 
-Local build requirements are Bash, Java 17, zip, Android SDK platform 35 and Build Tools 35.0.0. Set ANDROID_HOME and run `bash build.sh`. The test build lives under out/. The CI runner creates an ephemeral test signing key. To replace a build signed with another key, uninstall the previous test app first. This project does not contain a release signing key.
+## Music
 
-## Artwork and implementation
-
-assets/actors.js contains interleaved vertices, normals, colors and transform tracks for 35 animated parts at 24 fps, exported from an original Blender scene. assets/game.js contains the renderer, controls, match state, enemy behavior and procedural audio. The playable match uses sections of the authored motions. The cinematic video uses separate lighting, effects, camera work and stereo sound.
-
-## Version 1.1
-
-Live combat now uses continuous pose curves and two-bone inverse kinematics for arms and legs. A second punch queued during recovery chains into a rising strike. The robot varies between a slash and a thrust. The throw, recovery and demo sample the Blender animation with interpolated rotations. The renderer uses indexed meshes and cached floor artwork.
-
-A manual workflow run, or a push whose commit message includes `[capture]`, also captures the packaged web assets in Chrome. The optional preview is a fixed-step simulation at 30 samples per second. It does not measure Android hardware performance.
+Volatile Reaction by Kevin MacLeod (incompetech.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Original track](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039). Adapted to a 60-second compressed loop with fades. See assets/CREDITS.txt. Effects are synthesized in the game.

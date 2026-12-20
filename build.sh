@@ -5,7 +5,8 @@ sdk="${ANDROID_HOME:?Set ANDROID_HOME to an Android SDK installation}"
 bt="$sdk/build-tools/35.0.0"
 android="$sdk/platforms/android-35/android.jar"
 mkdir -p out/classes out/dex
-"$bt/aapt2" link -o out/base.apk -I "$android" --manifest AndroidManifest.xml -A assets
+"$bt/aapt2" compile --dir res -o out/compiled.zip
+"$bt/aapt2" link -o out/base.apk -I "$android" --manifest AndroidManifest.xml -A assets out/compiled.zip
 javac -encoding UTF-8 --release 8 -classpath "$android" -d out/classes src/in/softvim/counter/Arena.java
 "$bt/d8" --lib "$android" --min-api 26 --output out/dex out/classes/in/softvim/counter/Arena.class
 (cd out/dex && zip -q ../base.apk classes.dex)

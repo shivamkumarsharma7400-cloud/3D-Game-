@@ -1,11 +1,30 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no,viewport-fit=cover"><title>Counter 1.1.1</title>
-<style>
-*{box-sizing:border-box;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}body{margin:0;overflow:hidden;background:#15161b;font:700 3vh Arial,sans-serif;color:#191c29}main{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 65%,#faf0df,#c3b4ae 75%,#918787)}canvas{position:absolute;width:100%;height:100%}button{color:#fff;font:bold 2.4vh Arial;border:1px solid #ffffff86;background:#1b1b25dc;box-shadow:inset 0 0 0 .68vh #ffffff12,0 .6vh 1vh #22182d25;letter-spacing:.09em;border-radius:99px;height:13vh;min-width:13vh;padding:0 3vh}button:active,.pressed{background:#cf324e;transform:scale(.96)}#left,#right{font-size:5vh;width:15vh}nav{position:absolute;bottom:max(4vh,env(safe-area-inset-bottom));display:flex;gap:1.4vh;align-items:end;left:max(4vw,env(safe-area-inset-left))}nav+nav{left:auto;right:max(4vw,env(safe-area-inset-right))}#punch,#kick{height:16vh;width:16vh;padding:0}#punch{background-color:#992b43}#kick{background-color:#282936}#throw{position:absolute;right:2vh;bottom:17vh;height:9vh;background:#716357}#throw.ready{background:#b93442;box-shadow:0 0 2vh gold}header{position:absolute;top:4vh;left:5%;width:90%;display:grid;grid-template-columns:1fr 16vh 1fr;align-items:center;letter-spacing:.14em;font-size:2.7vh}section:last-child{text-align:right}aside{height:2.1vh;margin-top:1vh;border:2px solid #24202b;background:#48383e;transform:skewX(-20deg)}i{display:block;background:#d53152;height:100%;width:100%;transition:width .12s}#enemy{background:#2c6bdd;float:right}#timer{font:bold italic 7vh Arial;text-align:center;letter-spacing:0}#pause{position:absolute;left:48%;top:14vh;min-width:7vh;height:6vh;padding:0;background:#1b1b2538}#notice{position:absolute;top:22%;width:100%;text-align:center;font:bold italic 4vh Arial;letter-spacing:.05em;color:#801b31;text-shadow:0 0 4px white}#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(90deg,#f8e9df00,#f4e6d99c 43% 57%,#f8e9df00);text-align:center}#panel h1{font:1000 italic 11vh/.93 Arial;letter-spacing:-.075em;margin:1.3vh 0}#panel small{letter-spacing:.44em;font-size:2vh}#panel p{font:600 2.45vh/1.55 Arial;margin:2vh auto 4vh}#start{border-radius:1vh;background:#b72143;height:10vh;width:39vh;font-size:3vh;letter-spacing:.18em}#demo{height:7vh;margin-top:2vh;font-size:2vh;letter-spacing:.16em}#hint{position:absolute;bottom:4vh;text-transform:uppercase;font-size:2vh;letter-spacing:.17em}main.demo nav,main.demo header,main.demo #notice,main.menu header,main.menu nav,main.menu #pause,main.menu #notice,main:not(.menu) #panel,#rotate{display:none}
-@media(orientation:portrait){#rotate{position:absolute;inset:0;display:grid;place-content:center;background:#1b1c27;color:white;text-align:center;font-size:4vw}}
-</style>
-<main class=menu><canvas id=stage></canvas><canvas id=gl></canvas>
-<header><section>RIN<aside><i id=hero></i></aside></section><div id=timer>60</div><section>KOBALT<aside><i id=enemy></i></aside></section></header>
-<div id=notice></div><button id=pause>Ⅱ</button>
-<nav><button id=left>‹</button><button id=right>›</button><button id=guard>GUARD</button></nav><nav><button id=jump>JUMP</button><button id=punch>PUNCH</button><button id=kick>KICK</button><button id=throw>THROW</button></nav>
-<div id=panel><small>RIN &nbsp; / &nbsp; KOBALT</small><h1>COUNTER</h1><p>Read the blade. Hold guard.<br>Get close to throw.</p><button id=start>FIGHT</button><button id=demo>WATCH DEMO</button><div id=hint>One round &nbsp; · &nbsp; 60 seconds &nbsp; · &nbsp; Offline</div></div><div id=rotate>Rotate your phone to play</div></main>
-<script src="actors.js"></script><script src="motion.js"></script><script src="game.js"></script></html>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Counter</title><link rel="stylesheet" href="style.css">
+<body><main class="menu">
+<canvas id="stage"></canvas><canvas id="gl"></canvas>
+<header>
+ <section><div><i id="hero"></i></div><canvas id="rinFace" width="110" height="110"></canvas><small id="levelTag"></small></section>
+ <section><div><i id="enemy"></i></div><canvas id="botFace" width="110" height="110"></canvas><small id="enemyTag"></small></section>
+</header>
+<button id="pause" aria-label="Pause">Ⅱ</button>
+<div id="notice"></div>
+<div id="stick" role="group" aria-label="Move left or right. Up to jump, down to guard"><s></s><s></s><s></s><s></s><b id="knob"></b></div>
+<nav>
+<button id="jump" aria-label="Running jump"><svg viewBox="0 0 64 64"><circle cx="46" cy="10" r="7"/><path d="M33 19 21 15 8 24m50-3-10 10-9-9-12 16 12 5-3 15m-8-21-11 13H5" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="m24 34 9-18 11 6-12 18z"/></svg></button>
+<button id="punch" aria-label="Punch"><svg viewBox="0 0 64 64"><g transform="rotate(-26 32 32)"><rect x="6" y="18" width="10" height="23" rx="4"/><rect x="18" y="10" width="11" height="30" rx="4"/><rect x="31" y="7" width="11" height="26" rx="4"/><rect x="44" y="11" width="11" height="22" rx="4"/><path d="M10 43h19l4 6 4-3-5-8q0-3 4-3h19q3 0 2 5L50 55H22Z"/></g></svg></button>
+<button id="kick" aria-label="Kick"><svg viewBox="0 0 64 64"><circle cx="19" cy="11" r="7"/><path d="m20 21 10 15 3 22m-4-22 12-5 17-15M7 15 9 30l11-10 12 4 3-9" stroke-width="7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="m15 22 8-6 13 18-10 6Z"/></svg></button>
+<button id="throw" aria-label="Suplex throw"><svg viewBox="0 0 64 64"><path d="m28 5 7 14 15-9-5 16 16 3-14 9 10 14-19-6-7 14-6-14-17 6 8-15-14-7 16-4-7-16 13 9Z"/><circle cx="32" cy="33" r="8" fill="#583f3e"/></svg></button>
+<button id="guard" aria-label="Guard"><svg viewBox="0 0 64 64"><path d="M32 4 9 13v16c1 14 9 24 23 31 14-7 22-17 23-31V13Zm0 8 16 6v11Q47 43 32 51Z" fill-rule="evenodd"/></svg></button>
+</nav>
+<button id="heal" aria-label="Use medkit" hidden>✚</button>
+<div id="panel"><img src="badge.png" alt=""><h1>COUNTER</h1><p id="caption">THE LONG ROAD</p>
+<button id="start">FIGHT</button><button id="levels">LEVELS</button>
+<div class="row"><button id="demo">Watch demo</button><button id="help">Controls</button><button id="mute">Sound on</button></div>
+<button id="home">Main menu</button>
+</div>
+<article id="select" hidden><h2>Choose level</h2><div id="grid"></div><div class="row"><button id="prev">‹</button><strong id="page"></strong><button id="next">›</button></div><button class="close" aria-label="Close">×</button></article>
+<article id="guide" hidden><h2>Controls</h2><div id="legend"></div>
+<p>Hold the stick left or right to run. Keep moving past a foe to dodge through. Walk right after each knockout. Tap ✚ near a kit to heal, or pass it by.</p>
+<small>Volatile Reaction · Kevin MacLeod (incompetech.com)<br>CC BY 4.0 · creativecommons.org/licenses/by/4.0/ · edited loop</small><button class="close" aria-label="Close">×</button></article>
+<div id="rotate">Rotate your phone to play</div></main>
+<audio id="theme" loop preload="auto" src="battle.mp3"></audio>
+<script src="actors.js"></script><script src="motion.js"></script><script src="sound.js"></script><script src="game.js"></script></body></html>
