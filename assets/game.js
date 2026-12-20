@@ -170,7 +170,7 @@ function deploy(){
  ai='deploy';age=0;trace=[];sound('deploy')
 }
 function nextEncounter(){
- side=1;advance=false;kit=null;y=x+3.53;bp=maxLife();ai='wait';age=0;cool=.44;
+ side=1;advance=false;kit=null;y=x+2.84;bp=maxLife();ai='wait';age=0;cool=.44;
  enemyStart=null;attackIndex=wave-1;walkY=0;vy=0;action='';actionStart=null;elapsed=0;queued='';lock=0;
  deploy();checkpoint();show('ENEMY '+wave+' / '+level,.73)
 }
@@ -192,7 +192,7 @@ function stickMotion(e){
  let r=$('stick').getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width*.34),dy=(e.clientY-r.top-r.height/2)/(r.height*.34);
  const mag=Math.max(1,Math.hypot(dx,dy));dx/=mag;dy/=mag;
  joystick=Math.abs(dx)<.14?0:clamp(dx*1.27,-1,1);
- $('knob').style.transform='translate('+(dx*$('stick').offsetWidth*.27)+'px,'+(dy*$('stick').offsetWidth*.27)+'px)';
+ $('knob').style.transform='translate('+(dx*$('stick').offsetWidth*.252)+'px,'+(dy*$('stick').offsetWidth*.252)+'px)';
  if(dy<-.68&&!stickJump)command('jump');stickJump=dy<-.48;
  stickGuard=dy>.65
 }
@@ -373,7 +373,7 @@ function currentPair(){
  }
  let a=[...stance],b=[...sentry];
  a[1]+=.022*sin(clock*4);a[2]+=2.4*sin(clock*4+.44);a[5]+=.029*sin(clock*4.7);a[7]+=.037*sin(clock*4.3);
- b[1]+=.019*sin(clock*3.4);b[2]+=2.68*cos(clock*3.4);b[5]+=.034*cos(clock*4);b[7]+=.036*sin(clock*4);b[12]+=7.4*sin(clock*3.4);
+ b[1]+=.019*sin(clock*3.4);b[2]+=2.68*cos(clock*3.4);b[5]+=.034*cos(clock*4);b[7]+=.036*sin(clock*4);b[12]+=12+6.5*sin(clock*3.4);
  if(guard>0)a=a.map((value,i)=>mix(value,cover[i],smooth(guard)));
  const hurt=stun>0&&wasHit&&!action;
  if(action)a=curve(attacks[action],elapsed);
@@ -533,9 +533,13 @@ function render(){
  const life=Math.round(100*bp/maxLife())+'%';
  const ally='LV '+String(level).padStart(2,'0'),foe=advance?'NEXT   '+wave+' / '+level:'KOBALT   '+wave+' / '+level;
  if($('levelTag').textContent!==ally)$('levelTag').textContent=ally;
- if($('enemyTag').textContent!==foe)$('enemyTag').textContent=foe;
+ if($('enemyTag').textContent!==foe){
+  $('enemyTag').textContent=foe;
+  const hue=[0,56,-46,163,132][(level+wave-2)%5];
+  $('botFace').style.filter='hue-rotate('+hue+'deg)'
+ }
  $('heal').hidden=mode!=='fight'||!(stock||(kit!==null&&Math.abs(worldX()-kit)<1.03));
- $('heal').className=stock?'stored':'';
+ $('heal').classList.toggle?.('stored',!!stock);
  if($('hero').style.width!==hp+'%')$('hero').style.width=hp+'%';
  if($('enemy').style.width!==life)$('enemy').style.width=life;
  if($('notice').textContent!==label)$('notice').textContent=label;

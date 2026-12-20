@@ -41,6 +41,17 @@ const path=require('node:path'),fs=require('node:fs')
  assert(Math.abs(nx-623)<2&&Math.abs(ny-312)<2&&Math.abs(nw/sw-1.35)<.02,'saved position and size')
  await tap('#reset');await tap('#cancel');await tap('#settings')
  assert(Math.abs((await center('#punch'))[0]-623)<2)
+ await tap('#reset')
+ const [hx,hy]=await center('#heal')
+ await finger('touchStart',hx,hy);await finger('touchMove',sx,sy);await finger('touchEnd')
+ await page.locator('#size').fill('160')
+ await page.evaluate(()=>render())
+ assert(await page.locator('#heal').evaluate(e=>e.classList.contains('picked')),'medkit highlight')
+ const positions=await Promise.all(['stick','punch','kick','jump','guard','throw','heal'].map(id=>center('#'+id)))
+ for(const [i,[x,y,width]] of positions.entries()){
+  assert(x>=width/2&&x<=1024-width/2&&y>=width/2&&y<=480-width/2)
+  for(const [a,b,w] of positions.slice(i+1))assert(Math.hypot(x-a,y-b)>=(width+w)/2-.5,'overlap after drop')
+ }
  await tap('#reset');await tap('#apply')
  await page.evaluate(()=>{window.sounds=[];window.n=0;const real=sound;sound=k=>{sounds.push([n,k]);real(k)}})
  await tap('#levels');await capture('levels')
@@ -77,7 +88,7 @@ const path=require('node:path'),fs=require('node:fs')
   if(!road&&enemy>1){
    if(stick){await page.mouse.up();stick=false}
    if(!seen){seen=true;assert.equal(await page.evaluate(()=>hp),100)}
-   if(i===475)await tap('#jump')
+   if(i===450)await tap('#jump')
   }
   const state=await page.evaluate(()=>{
    for(let j=0;j<4;j++)stepWorld(1/120)

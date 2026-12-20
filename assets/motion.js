@@ -195,8 +195,8 @@ function locomotion(bot,cx,time,phase,amount,run,heading){
  const lift=amount*(.5-.5*cos(2*(cycle-PI*contact)));
  const ground=(bot?.123:.11),root=[0,.033*amount*sin(cycle)*scale,ground+scale*(.897+.005*sin(time*3.3)-amount*(.027+.06*run)+lift*(.041+.092*run))];
  const reach=strideLength(run)*scale,arc=amount*cos(cycle-PI*contact*.19);
- const shoulders=orient(2+amount*(3+11*run),-arc*(10+8*run)),belt=orient(1+amount*4,arc*11);
- const skull=orient(1+run*amount*4,-arc*3);
+ const shoulders=orient(2+amount*(3+17*run),-arc*(10+8*run)),belt=orient(1+amount*4,arc*11);
+ const skull=orient(1+run*amount,-arc*3);
  const point=(q,v)=>add(root,turn(q,mul(v,scale)));
  const feet=[];
  for(let k=0;k<2;k++){
@@ -225,9 +225,9 @@ function locomotion(bot,cx,time,phase,amount,run,heading){
   const [knee,ankle,thigh,shin]=chain(hip,foot,[1,j*.12,0],.476*scale,.465*scale,belt);
   const shoulder=point(shoulders,[0,j*.183,.436]);
   const swing=j*amount*cos(cycle+PI*(.5-contact)),bend=amount*run;
-  const pitch=10+36*bend-swing*(26+23*run);
+  const pitch=10+29*bend-swing*(26+16*run);
   const upper=product(orient(pitch,0),[cos(.081),j*sin(.081),0,0]);
-  const lower=orient(pitch-21-amount*(12+56*run)-12*swing,0);
+  const lower=orient(pitch-21-amount*(12+52*run)-12*swing,0);
   const elbow=add(shoulder,turn(upper,[0,0,-.322*scale]));
   const wrist=add(elbow,turn(lower,[0,0,-.293*scale]));
   emit(hip,thigh);emit(knee,shin);emit(shoulder,upper);emit(elbow,lower);
