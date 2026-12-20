@@ -107,3 +107,8 @@ bp=1;x=-.65;y=.65;tap('kick');step(128);assert(!wing);assert.equal(bp,initial-21
 profile.coins=45;buy(1);assert.equal(profile.coins,20);assert.equal(heroLife(),110);buy(1);assert.equal(profile.coins,20)
 playReady(2);action='kick';assert.equal(learn(20),20);learn(20);assert(learn(20)<10);assert.equal(decide(),'thrust')
 console.log('Modes, wing, bosses, upgrades, adaptive AI, stamina, timed defense and attack chains passed')
+playReady(4);let before=profile.coins
+x=-.65;y=.65;bp=1;tap('kick');step(128);assert(!wing);assert.equal(killCount,1);assert.equal(profile.coins,before+10)
+bp=1;tap('kick');step(132);assert.equal(killCount,2);assert.equal(profile.coins,before+16)
+assert(advance);wave=4;checkpoint();intro();play();assert(advance&&!wing)
+console.log('Both kills credited. Road checkpoint restored without premature spawns.')

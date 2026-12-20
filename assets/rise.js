@@ -15,12 +15,12 @@ const districts=[
 const units=['Scout','Bulwark','Shade','Ronin','Gunner','Sentinel','Wasp','Ravager','Echo','Titan'];
 const paint=[[.23,.55,1],[.79,.41,.15],[.61,.33,1],[.97,.19,.26],[.21,.77,.56],[.36,.69,.98],[.97,.71,.13],[1,.3,.09],[.92,.38,.74],[.84,.71,.52]];
 const mass=[.93,1.07,.96,1,.98,1.03,.85,1.06,1,1.12];
-const zone=()=>Math.min(9,Math.floor(((route==='survival'?wave:level)-1)/10)%10);
+const zone=()=>training()?trainingUnit:Math.min(9,Math.floor(((route==='survival'?wave:level)-1)/10)%10);
 let route='story',modelId=0,boss=false,wing=null,capacity=100,focusZoom=1;
 let power=0,energy=100,guardAt=-5,guardWas=false,counterUntil=0,weakUntil=0,slow=0,slowHits=0;
-let hitHistory=[],chainUntil=0,airUntil=0,groundUntil=0,landPose=null,hitCount=0,lastContact=-4,frontHp=0;
-let lastChoice='',repeats=0,retreat=0,second=false,boosted=false,trainingUnit=0,trainingBoss=false,killCount=0;
-let dodgeAt=-4,shock=0,rollDir=1,burstCount=0,bolts=[],debris=[],actionQueue=[],blockHabit=0;
+let hitHistory=[],chainUntil=0,airUntil=0,groundUntil=0,landPose=null,hitCount=0,lastContact=-4;
+let lastChoice='',repeats=0,retreat=0,second=false,trainingUnit=0,trainingBoss=false,killCount=0;
+let dodgeAt=-4,shock=0,rollDir=1,bolts=[],debris=[],actionQueue=[],blockHabit=0;
 const heroLife=()=>100+profile.stats[1]*10;
 const training=()=>route==='training';
 const finalWave=()=>route==='story'&&wave===level;
@@ -28,7 +28,7 @@ function encounter(){
  boss=training()?trainingBoss:route==='survival'?wave%10===0:level%10===0&&finalWave();
  modelId=training()?trainingUnit:boss?zone():(level+wave-2)%10;
  capacity=training()?500:Math.round((100+Math.floor((level-1)*.36)+(route==='survival'?Math.min(95,wave*3):0))*(boss?1.84:1)*[1,1.21,.86,1,.93,1.11,.83,1.09,1,1.3][modelId]);
- bp=capacity;wing=null;second=false;boosted=false;
+ bp=capacity;wing=null;second=false;
  if(!boss&&!training()&&(route==='survival'?wave%3===0:level>=4&&(wave===1||wave%4===0))){
   wing={modelId:(modelId+4)%10,pos:y+.87,hp:48+Math.floor(level*.29),timer:2.05,recoil:0,fall:0}
  }
@@ -89,7 +89,7 @@ function powerUp(n){power=Math.min(100,power+n)}
 function canMove(k){
  if(k==='ultimate'){
   if(power<100||y-x>3.6){show(power<100?'CHARGE POWER':'MOVE CLOSER');return false}
-  power=0;burstCount=0;shock=.21;bolts=[];ai='wait';age=0;cool=1.7;vy=0;airUntil=groundUntil=0;return true
+  power=0;shock=.21;bolts=[];ai='wait';age=0;cool=1.7;vy=0;airUntil=groundUntil=0;return true
  }
  const cost=({kick:19,punch:12,jump:23,dodge:13,throw:28})[k]||0;
  if(energy<cost){show('RECOVER');return false}
@@ -117,7 +117,7 @@ function handleStrike(amount,source='front'){
  wasHit=!guarding;impact(x+.23,1.3,guarding);
  if(guarding){
   counterUntil=clock+.59;powerUp(parry?24:7);blockHabit+=1;
-  if(parry){weakUntil=clock+1.32;cool=1.24;ai="hurt";age=0;vy=0;enemyStart=null;guardAt=-5;show('PERFECT BLOCK',.65);return}
+  if(parry){sound("parry");weakUntil=clock+1.32;cool=1.24;ai="hurt";age=0;vy=0;enemyStart=null;guardAt=-5;show('PERFECT BLOCK',.65);return}
   amount=2;show('BLOCK')
  }else{
   blockHabit=Math.max(0,blockHabit-1);sound('hurt');actionStart=currentPair();action='';guard=0;
@@ -163,6 +163,13 @@ function tickState(dt){
  if(training())hp=Math.min(heroLife(),hp+dt*8);
  shock=Math.max(0,shock-dt);
  if(!advance)updateWing(dt);
+ physics(dt)
+}
+function impactHeight(){
+ return action==='stomp'?.26:action==='punch'?1.35:action==='air'?1.86:1.51
+}
+function physics(dt){
+ particles=particles.filter(p=>{p.x+=p.dx*dt;p.z+=p.dz*dt;p.dz-=8*dt;p.life-=dt;return p.life>0});
  for(const p of debris){
   p.z+=p.v*dt;p.v-=10*dt;p.x+=p.dx*dt;p.rot+=p.spin*dt;p.life-=dt;
   if(p.z<.04){p.z=.04;p.v=Math.abs(p.v)*.36;p.dx*=.66}
@@ -174,7 +181,7 @@ function learn(d){
  repeats=spam?repeats+1:1;lastChoice=action;
  if(repeats>=3&&clock>weakUntil&&!training()){
   guardFlash=.26;impact(y-.3,1.14,true);show('READ • MIX IT UP',.43);
-  cool=.06;return Math.ceil(d*.39)
+  return Math.ceil(d*.39)
  }
  return d
 }
@@ -190,10 +197,10 @@ function registerHit(d){
  if(action==='comet'||action==='jump'||action==='ultimate'){
   airUntil=0;groundUntil=clock+1.38;landPose=rig(true,y,clock,sentry,0,0);shock=.26
  }
- if(action==='stomp')groundUntil=0;
+ if(action==='stomp')groundUntil=clock+.49;
  if(wing&&(action==='ultimate'||action==='comet'||action==='jump'||wing.pos-x<1.94))hitWing(Math.ceil(amount*.72));
  for(let j=0;j<(action==='ultimate'?25:5);j++)
-  debris.push({x:y,z:1.33,v:Math.random()*3,dx:Math.random()*5-2.5,life:1.1,spin:Math.random()*14,rot:j});
+  debris.push({x:y-(action==="stomp"?.56:.24),z:impactHeight(),v:Math.random()*3,dx:Math.random()*5-2.5,life:1.1,spin:Math.random()*14,rot:j});
  return learn(amount)
 }
 function decide(){
@@ -209,7 +216,7 @@ function movePose(){
  if(k==='ultimate'){
   if(t<.46)return curve(attacks.rising,t*1.31);
   const a=curve(attacks.jump,(t-.46)*.92);
-  a[1]+=.16*sin(PI*clamp((t-.46)/1.07));return a
+  a[1]+=.04*sin(PI*clamp((t-.46)/1.07));return a
  }
  if(k==='counter')return curve(attacks.punch,t<.18?t*1.27:.228+(t-.18)*.9);
  if(k==='air'){let p=curve(attacks.punch,t);p[1]+=.36*sin(PI*clamp(t/.52));p[5]+=.19;return p}

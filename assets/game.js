@@ -79,7 +79,7 @@ function checkpoint(){
  persist()
 }
 let wasHit=false;
-let queued='',queueUntil=0,combo=0,lastPunch=-2,guard=0,freeze=0,attackIndex=0,finishAge=0;
+let queued='',queueUntil=0,guard=0,freeze=0,attackIndex=0,finishAge=0;
 let vx=0,vy=0,hurtX=0,hurtY=0,phaseX=0,phaseY=0,walkX=0,walkY=0;
 let heading=0,runX=0,runY=0;
 function paceLegs(dt,dx,dy=0){
@@ -96,10 +96,10 @@ function paceLegs(dt,dx,dy=0){
 let flash=0,actionStart=null,enemyStart=null;
 const held=new Set(),moves={punch:[.525,.228,1.49,13],rising:[.604,.264,1.47,16],kick:[.69,.29,1.57,19],jump:[.985,.498,1.66,23],throw:[3.41,1.69,1.39,34]};
 function resetMotion(){
- passTime=0;hitHistory=[];slow=shock=0;actionQueue=[];bolts=[];wing=null;debris=[];guardFlash=0;airUntil=groundUntil=0;
+ passTime=0;hitHistory=[];slow=shock=0;actionQueue=[];bolts=[];wing=null;debris=[];guardFlash=0;airUntil=groundUntil=counterUntil=weakUntil=0;guardWas=false;guardAt=-5;
  heading=runX=runY=previousStep=0;
- queued='';combo=guard=freeze=attackIndex=finishAge=vx=vy=hurtX=hurtY=phaseX=phaseY=walkX=walkY=flash=shake=0;
- actionStart=enemyStart=null;lastPunch=-2;held.clear();wasHit=false
+ queued='';guard=freeze=attackIndex=finishAge=vx=vy=hurtX=hurtY=phaseX=phaseY=walkX=walkY=flash=shake=0;
+ actionStart=enemyStart=null;held.clear();wasHit=false
 }
 function show(t,d=.47){event=t;until=clock+d}
 function release(){
@@ -240,7 +240,7 @@ function command(key){
  actionStart=currentPair();vx=0;
  if(key==='throw'){ai='wait';age=0;cool=.64;vy=0;hurtY=0}
  key=choose(key);
- action=key;elapsed=0;queued='';sound('move')
+ action=key;elapsed=0;queued='';sound(key==='ultimate'?'surge':'move')
 }
 const keys={ArrowLeft:'left',ArrowRight:'right',a:'left',d:'right',s:'guard',j:'punch',k:'kick',l:'throw',u:'ultimate',i:'dodge',' ':'jump'};
 onkeydown=e=>{if(e.key==='h')medkit();else if(e.key==='Escape')pause();else if(e.key==='Enter'&&['paused','intro','end'].includes(mode))$('start').click();else if(keys[e.key]&&!e.repeat){held.add(keys[e.key]);command(keys[e.key])}};
@@ -255,7 +255,7 @@ function impact(at,height,block=false){
 }
 function damage(d){
  enemyStart=currentPair()[1];sound('clang');
- d=registerHit(d);bp=Math.max(0,bp-d);impact(y-.27,action==='punch'?1.35:1.51);ai='hurt';age=0;cool=.335;
+ d=registerHit(d);bp=Math.max(0,bp-d);impact(y-(action==='stomp'?.56:.27),impactHeight());ai='hurt';age=0;cool=guardFlash>0?.06:.335;
  hurtY=['punch','rising','air'].includes(action)?.75:3.52;vy=0;flash=.091;freeze=.041;
  if(guardFlash<=0)show(({air:'AIR CHAIN',counter:'COUNTER',comet:'COMET KICK',stomp:'GROUND HIT',rising:'LAUNCH',ultimate:'OVERDRIVE'})[action]||'−'+d,.45)
 }
@@ -273,7 +273,11 @@ function stepWorld(dt){
  if(mode==='fight'&&slow>0){slow-=dt;dt*=.46}
  if(mode==='finish'&&hp&&finishAge<.49)dt*=.52;
  update(dt);follow(dt);
- const zoom=mode==='finish'&&hp?1+.17*sin(PI*clamp(finishAge/1.06)):mode==='fight'&&action==='ultimate'?1.14:mode==='fight'&&wing&&wing.hp>0?.9:1;
+ let zoom=1;
+ if(mode==='finish'&&hp)zoom+=.13*sin(PI*clamp(finishAge/1.06));
+ else if(mode==='fight'&&action==='ultimate')zoom=1+.12*sin(PI*clamp(elapsed/.52))-.095*sin(PI*clamp((elapsed-.5)/.9));
+ else if(mode==='fight'&&wing?.hp>0)zoom=.9;
+ if(mode==='fight'&&clock<airUntil)zoom=Math.min(zoom,.91);
  focusZoom=mix(focusZoom,zoom,1-Math.exp(-dt*9))
  if(mode==='fight'&&!action&&Math.abs(phaseX-previousStep)>.49&&walkX>.38){previousStep=phaseX;sound('step')}
 }
@@ -292,6 +296,7 @@ function update(dt){
  }
  if(mode==='intro'){clock+=dt;return}
  if(mode==='finish'){
+  flash=Math.max(0,flash-dt);physics(dt);
   if(finishAge<.572&&finishAge+dt>=.572&&(!bp||!hp)&&actionStart[bp?0:1][0][2]>.28)sound('ko');
   finishAge+=dt;
   if(finishAge>=1.06)finishEncounter()
@@ -303,7 +308,7 @@ function update(dt){
  clock+=dt;stun-=dt;lock-=dt;guardFlash-=dt;tickState(dt);
  if(!hp){actionStart=currentPair();mode='finish';finishAge=0;sound('ko');return}
  guard=clamp(guard+dt*(defending()&&!action&&stun<=0?8:-9));
- particles=particles.filter(p=>{p.x+=p.dx*dt;p.z+=p.dz*dt;p.dz-=8*dt;p.life-=dt;return p.life>0});
+
  if(advance){runRoad(dt);return}
  if(passTime){evade(dt);return}
  const oldX=x,oldY=y;
@@ -368,7 +373,7 @@ function update(dt){
  const decay=Math.exp(-10*dt);
  x+=hurtX*(1-decay)/10;y+=hurtY*(1-decay)/10;hurtX*=decay;hurtY*=decay;
  if(!bp||!hp){
-  const last=currentPair();actionStart=last;mode='finish';finishAge=0;shake=0;particles=[];sound('ko');return
+  const last=currentPair();actionStart=last;mode='finish';finishAge=0;shake=0;sound('ko');return
  }
  if(!action&&stun<=0&&actionQueue.length)command(actionQueue.shift());
  else if(!action&&stun<=0&&queued&&clock<queueUntil){let k=queued;queued='';command(k)}
@@ -439,8 +444,8 @@ function currentPair(){
  }
  if(enemyStart&&ai==='hurt')botPose=blendPose(enemyStart,botPose,smooth(age/.102));
  if(clock<airUntil){
-  const lift=.69*sin(PI*clamp((airUntil-clock)/.87));
-  for(const p of botPose)p[2]+=lift
+  const lift=.505*sin(PI*clamp((airUntil-clock)/.87));
+  for(const p of botPose)p[2]+=lift*(ai==="hurt"?smooth(age/.11):1)
  }else if(clock<groundUntil&&landPose){
   const down=knockdown(landPose,true,Math.min(.78,(1.38-groundUntil+clock)*1.68));
   const slide=y-down[0][0];for(const p of down)p[0]+=slide;
@@ -450,6 +455,7 @@ function currentPair(){
 }
 function drawFloor(f){
  if(!arena&&document.createElement){
+  const base=Math.min(H/3.73,W/6.06);f=H*.5+1.09*base;
   arena=document.createElement('canvas');arena.width=ctx.canvas.width;arena.height=ctx.canvas.height;
   const tile=arena.getContext('2d');tile.scale(arena.width/W,arena.height/H);
   let seed=19;
@@ -473,8 +479,10 @@ function drawFloor(f){
   }
  }
  if(arena){
-  const shift=(cam*px%W+W)%W;
-  ctx.drawImage(arena,-shift,0,W,H);ctx.drawImage(arena,W-shift,0,W,H)
+  const base=Math.min(H/3.73,W/6.06);
+  const shift=(cam*base%W+W)%W;
+  ctx.save();ctx.translate(0,1.09*(px-base));
+  ctx.drawImage(arena,-shift,0,W,H);ctx.drawImage(arena,W-shift,0,W,H);ctx.restore()
  }
 }
 let trace=[],lastClock=-1;
@@ -487,7 +495,7 @@ function trail(pair,f){
   if(blade&&blade[7]>.1&&(demo||ai==='slash'||ai==='thrust'||ai==='overhead')){
    trace.push({t:now,c:0,p:add(blade,turn(blade.slice(3,7),[0,0,blade[7]*.762]))})
   }
-  if((action==='kick'||action==='jump'||demo)&&heel[2]>.51)trace.push({t:now,c:1,p:add(heel,turn(heel.slice(3,7),[.182,0,-.07]))})
+  if((['kick','jump','comet','ultimate'].includes(action)||demo)&&heel[2]>.51)trace.push({t:now,c:1,p:add(heel,turn(heel.slice(3,7),[.182,0,-.07]))})
   trace=trace.filter(v=>now-v.t<.095)
  }
  let prev=[null,null];
@@ -531,7 +539,7 @@ function render(){
  g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.uniform2f(S,2*px/W,2*px/H);
  const pair=currentPair();trail(pair,f);
  if(flash>0&&pair[1]&&mode==='fight'){
-  const cx=localX(pair[1][0][0]-.245)*px+W*.5,cy=f-px*(action==='punch'?1.35:1.51);
+  const cx=localX(pair[1][0][0]-(action==='stomp'?.56:.245))*px+W*.5,cy=f-px*impactHeight();
   const radius=px*(.34-flash);
   const flare=ctx.createRadialGradient(cx,cy,0,cx,cy,radius);
   flare.addColorStop(0,'rgba(255,248,201,'+flash*10+')');flare.addColorStop(1,'rgba(255,168,53,0)');

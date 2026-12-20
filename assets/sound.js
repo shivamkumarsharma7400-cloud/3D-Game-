@@ -47,6 +47,11 @@ function sound(type){
   for(const f of [621,1242,1913,3108])note(f,f*.962,.32,.071,'sine');
   note(0,0,.13,.25,'noise',0,2609);return
  }
+ if(type==='surge'){
+  note(64,443,.54,.19,'triangle');note(232,40,.71,.37,'sine',.22);
+  note(0,0,.82,.26,'noise',.17,1330);note(94,27,.46,.42,'triangle',.92);return
+ }
+ if(type==='parry'){note(1300,555,.42,.14,'sine');note(2010,864,.31,.11,'sine');return}
  if(type==='warn'){note(413,617,.14,.094,'triangle');return}
  if(type==='step')note(0,0,.13,.22,'noise',0,259)
 }
