@@ -1,0 +1,26 @@
+name: Prepare offline battle music
+on:
+  push:
+    paths: ['.github/workflows/soundtrack.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  encode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Volatile Reaction by Kevin MacLeod (CC BY 4.0)
+        run: |
+          curl -fLsS --retry 2 --max-time 60 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/Volatile%20Reaction.mp3' -o original.mp3
+          npm install --ignore-scripts --no-save @ffmpeg-installer/linux-x64@4.1.0
+          ./node_modules/@ffmpeg-installer/linux-x64/ffmpeg -loglevel error -ss 15 -i original.mp3 -t 60 -af 'afade=t=in:d=0.3,afade=t=out:st=59.4:d=0.6' -ac 2 -ar 44100 -b:a 112k battle.mp3
+          test $(stat -c%s battle.mp3) -gt 810000
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Counter-Music
+          path: |
+            battle.mp3
+            assets/CREDITS.txt
+          retention-days: 2
