@@ -20,7 +20,27 @@ const path=require('node:path'),fs=require('node:fs')
   await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2)
  }
  await page.evaluate(()=>{render();window.sounds=[];window.n=0;const real=sound;sound=k=>{sounds.push([n,k]);real(k)}})
- await capture('home');await tap('#levels');await capture('levels')
+ await capture('home')
+ await tap('#settings')
+ async function center(sel){
+  const b=await page.locator(sel).boundingBox();assert(b,sel)
+  return [b.x+b.width/2,b.y+b.height/2,b.width]
+ }
+ const [sx,sy,sw]=await center('#punch')
+ const cdp=await page.context().newCDPSession(page)
+ const finger=(type,x,y)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
+ await finger('touchStart',sx,sy);await finger('touchMove',623,312);await finger('touchEnd')
+ await page.locator('#size').fill('135')
+ await capture('settings')
+ await tap('#apply')
+ await page.reload();await page.evaluate(()=>render());await tap('#settings')
+ const [nx,ny,nw]=await center('#punch')
+ assert(Math.abs(nx-623)<2&&Math.abs(ny-312)<2&&Math.abs(nw/sw-1.35)<.02,'saved position and size')
+ await tap('#reset');await tap('#cancel');await tap('#settings')
+ assert(Math.abs((await center('#punch'))[0]-623)<2)
+ await tap('#reset');await tap('#apply')
+ await page.evaluate(()=>{window.sounds=[];window.n=0;const real=sound;sound=k=>{sounds.push([n,k]);real(k)}})
+ await tap('#levels');await capture('levels')
  await tap('#next');await tap('#next');await tap('#next');await tap('#next')
  assert.equal(await page.locator('#grid button:last-child').innerText().then(x=>x.split('\n')[0]),'100')
  await tap('#select .close')
@@ -32,10 +52,17 @@ const path=require('node:path'),fs=require('node:fs')
  assert.equal(await page.evaluate(()=>level),3)
  await page.waitForFunction(()=>!document.getElementById('theme').paused&&document.getElementById('theme').currentTime>0,null,{polling:100,timeout:6000})
  let trailStart=-1,healed=false,stick=false,seen=false
- for(let i=0;i<390;i++){
+ const len=525
+ for(let i=0;i<len;i++){
   await page.evaluate(i=>{window.n=i},i)
   const [road,enemy]=await page.evaluate(()=>[advance,wave])
-  if(i>=72&&enemy===1&&i%23===3)await tap('#kick')
+  if(i===19||i===45||i===79){
+   if(i!==19)await page.mouse.up()
+   const [x,y,w]=await center('#stick')
+   await page.mouse.move(x+w*(i===19?-.104:i===45?-.32:.32),y);await page.mouse.down()
+  }
+  if(i===101)await page.mouse.up()
+  if(i>=164&&enemy===1&&i%23===3)await tap('#kick')
   if(road&&trailStart<0)trailStart=i
   if(road&&i-trailStart>=8&&!stick){
    const b=await page.locator('#stick').boundingBox()
@@ -47,7 +74,7 @@ const path=require('node:path'),fs=require('node:fs')
   if(!road&&enemy>1){
    if(stick){await page.mouse.up();stick=false}
    if(!seen){seen=true;assert.equal(await page.evaluate(()=>hp),100)}
-   if(i===348)await tap('#jump')
+   if(i===475)await tap('#jump')
   }
   const state=await page.evaluate(()=>{
    for(let j=0;j<4;j++)stepWorld(1/120)
@@ -61,7 +88,7 @@ const path=require('node:path'),fs=require('node:fs')
  // Reproduce the same synthesized effects on the simulation clock for the preview.
  await page.evaluate(src=>{window.audioSource=src},fs.readFileSync('assets/sound.js','utf8'))
  const pcm=await page.evaluate(async()=>{
-  const offline=new OfflineAudioContext(1,44100*13,44100)
+  const offline=new OfflineAudioContext(1,44100*17.5,44100)
   const src=window.audioSource
   const body=src.slice(src.indexOf('function sound(type)')).replace('music.currentTime','at')
   const playSound=new Function('music','noiseBuffer','muted','at','kind',body+';sound(kind)')

@@ -27,6 +27,7 @@ function sound(type){
   env.gain.exponentialRampToValueAtTime(.0001,start+length);
   env.connect(music.destination);osc.start(start);osc.stop(start+length+.01)
  }
+ if(type==='deploy'){note(112,970,.42,.12,'sine');note(0,0,.45,.28,'noise',.023,2650);note(1160,318,.21,.079,'triangle',.32);note(108,46,.23,.31,'sine',.394);return}
  if(type==='move'){note(0,0,.24,.38,'noise',0,670);note(185,62,.18,.085,'triangle');return}
  if(type==='hurt'){
   // A falling vocal pulse through three formants plus an exhalation.

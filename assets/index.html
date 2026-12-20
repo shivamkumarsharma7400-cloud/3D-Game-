@@ -16,15 +16,16 @@
 <button id="guard" aria-label="Guard"><svg viewBox="0 0 64 64"><path d="M32 4 9 13v16c1 14 9 24 23 31 14-7 22-17 23-31V13Zm0 8 16 6v11Q47 43 32 51Z" fill-rule="evenodd"/></svg></button>
 </nav>
 <button id="heal" aria-label="Use medkit" hidden>✚</button>
-<div id="panel"><img src="badge.png" alt=""><h1>COUNTER</h1><p id="caption">THE LONG ROAD</p>
+<div id="panel"><button id="settings"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7h18M3 17h18" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></svg>Settings</button><img src="badge.png" alt=""><h1>COUNTER</h1><p id="caption">THE LONG ROAD</p>
 <button id="start">FIGHT</button><button id="levels">LEVELS</button>
 <div class="row"><button id="demo">Watch demo</button><button id="help">Controls</button><button id="mute">Sound on</button></div>
 <button id="home">Main menu</button>
 </div>
 <article id="select" hidden><h2>Choose level</h2><div id="grid"></div><div class="row"><button id="prev">‹</button><strong id="page"></strong><button id="next">›</button></div><button class="close" aria-label="Close">×</button></article>
 <article id="guide" hidden><h2>Controls</h2><div id="legend"></div>
-<p>Hold the stick left or right to run. Keep moving past a foe to dodge through. Walk right after each knockout. Tap ✚ near a kit to heal, or pass it by.</p>
+<p>Tilt slightly to walk, push farther to run. Use Settings to move and resize controls. Keep moving past a foe to dodge through. Walk right after each knockout. Tap ✚ near a kit to heal, or pass it by.</p>
 <small>Volatile Reaction · Kevin MacLeod (incompetech.com)<br>CC BY 4.0 · creativecommons.org/licenses/by/4.0/ · edited loop</small><button class="close" aria-label="Close">×</button></article>
+<aside id="editor" hidden><div><strong id="controlName"></strong><small>Drag to move</small></div><label>Size <input id="size" aria-label="Control size" type="range" min="70" max="160" step="5"><output id="percent"></output></label><button id="reset">Reset</button><button id="cancel">Cancel</button><button id="apply">Save</button></aside>
 <div id="rotate">Rotate your phone to play</div></main>
 <audio id="theme" loop preload="auto" src="battle.mp3"></audio>
-<script src="actors.js"></script><script src="motion.js"></script><script src="sound.js"></script><script src="game.js"></script></body></html>
+<script src="actors.js"></script><script src="motion.js"></script><script src="sound.js"></script><script src="game.js"></script><script src="layout.js"></script></body></html>

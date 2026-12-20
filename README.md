@@ -1,8 +1,11 @@
-# Counter 2.0 • The Long Road
+# Counter 2.1 • The Long Road
 
 A single-player, offline, landscape 3D fighting game. Rin battles successive Kobalt units along a scrolling road. All 100 levels are open. Level N contains N successive opponents. Five palettes alternate as the campaign proceeds. Later encounters increase health and attack speed, and overhead attacks join slashes and thrusts from level 3.
 
 ## Playing
+
+Open Settings on the title or pause screen. Drag any control, including the medkit, and adjust its size from 70% to 160%. Save persists the layout on this device. Cancel discards edits and Reset restores defaults in the editor. Overlapping controls slide to a free position. Tilt slightly to walk or farther to sprint. The character turns to face the direction of travel. A blue scan brings each opponent into play over 0.62 seconds. Movement remains available during the scan.
+
 
 Tap Fight or choose a level. Drag the circular stick left or right to run. Hold towards a close opponent to pass through with a vault. They turn and pursue. Up triggers a jump kick and down guards. The right-hand controls are jump, punch, kick, guard and throw. Queue another punch during recovery for an uppercut. The burst icon lights up in throw range.
 

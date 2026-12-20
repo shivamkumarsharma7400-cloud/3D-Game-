@@ -184,3 +184,55 @@ attacks.overhead=[finish(0,true),[.19,.007,.734,-24,-148,-.248,.32,.13,.41,-.46,
  [.34,.033,1.064,-9,-123,-.17,.4,.093,.525,-.39,.248,.397,.283,39],
  [.565,-.148,.705,-48,-171,-.263,-.026,-.55,-.176,-.56,.123,.45,.123,-123],
  [.71,-.126,.675,-42,-165,-.297,-.2,-.495,-.29,-.56,.123,.45,.123,-144],finish(1.13,true)];
+
+// A full cycle is two steps. During support the target travels backwards
+// exactly as far as the pelvis moves forward. The ankle rolls at toe-off.
+function strideLength(run){return mix(1.36,1.99,run)}
+function locomotion(bot,cx,time,phase,amount,run,heading){
+ const scale=bot?1.117:1, spin=orient(0,heading),out=[];
+ const emit=(p,q)=>out.push([...add([cx,bot?.053:-.053,0],turn(spin,p)),...product(spin,q),scale]);
+ const cycle=2*PI*phase,contact=mix(.56,.345,run);
+ const lift=amount*(.5-.5*cos(2*(cycle-PI*contact)));
+ const ground=(bot?.123:.11),root=[0,.033*amount*sin(cycle)*scale,ground+scale*(.897+.005*sin(time*3.3)-amount*(.027+.06*run)+lift*(.041+.092*run))];
+ const reach=strideLength(run)*scale,arc=amount*cos(cycle-PI*contact*.19);
+ const shoulders=orient(2+amount*(3+11*run),-arc*(10+8*run)),belt=orient(1+amount*4,arc*11);
+ const skull=orient(1+run*amount*4,-arc*3);
+ const point=(q,v)=>add(root,turn(q,mul(v,scale)));
+ const feet=[];
+ for(let k=0;k<2;k++){
+  const j=k*2-1,u=(phase+k*.5)%1,v=clamp((u-contact)/(1-contact));
+  const swing=sin(PI*v),roll=amount*(mix(16,48,run)*sin(2*PI*v)+run*17*swing);
+  const z=ground+scale*amount*(swing*swing*(.095+.196*run)*(1+.36*sin(2*PI*v))+.242*Math.max(0,sin(roll*rad)));
+  const step=amount*reach*(contact/2-u+smooth(v));
+  const foot=[step,j*scale*(.115-.068*amount),z];
+  const hip=point(belt,[0,j*.092,0]);
+  const maxHeight=Math.sqrt(Math.max(.03,(.939*scale)**2-(hip[0]-step)**2-(hip[1]-foot[1])**2));
+  root[2]-=Math.max(0,hip[2]-z-maxHeight);
+  feet.push([foot,roll])
+ }
+ emit(root,belt);emit(root,shoulders);
+ const neck=point(shoulders,[0,0,.594]);emit(neck,skull);
+ if(!bot){
+  emit(add(neck,turn(skull,[-.145,0,.226])),orient(5*sin(time*6)+amount*(12+11*sin(2*cycle-.8)),0));
+  let anchor=point(shoulders,[-.109,0,.505]);
+  for(let i=0;i<3;i++){
+   const ribbon=orient(41-12*i+amount*(42+10*i)+9*sin(time*7-i)+amount*9*sin(2*cycle-i),0);
+   emit(anchor,ribbon);anchor=add(anchor,turn(ribbon,[0,0,-.166]))
+  }
+ }
+ for(let k=0;k<2;k++){
+  const j=2*k-1,[foot,roll]=feet[k],hip=point(belt,[0,j*.092,0]);
+  const [knee,ankle,thigh,shin]=chain(hip,foot,[1,j*.12,0],.476*scale,.465*scale,belt);
+  const shoulder=point(shoulders,[0,j*.183,.436]);
+  const swing=j*amount*cos(cycle+PI*(.5-contact)),bend=amount*run;
+  const pitch=10+36*bend-swing*(26+23*run);
+  const upper=product(orient(pitch,0),[cos(.081),j*sin(.081),0,0]);
+  const lower=orient(pitch-21-amount*(12+56*run)-12*swing,0);
+  const elbow=add(shoulder,turn(upper,[0,0,-.322*scale]));
+  const wrist=add(elbow,turn(lower,[0,0,-.293*scale]));
+  emit(hip,thigh);emit(knee,shin);emit(shoulder,upper);emit(elbow,lower);
+  emit(ankle,orient(roll,j*6));emit(wrist,lower);
+  if(bot&&k)emit(wrist,orient(-68+9*swing,0))
+ }
+ return out
+}

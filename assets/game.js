@@ -7,11 +7,11 @@ function shader(kind,src){
  let s=g.createShader(kind);g.shaderSource(s,src);g.compileShader(s);
  if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));g.attachShader(prog,s)
 }
-shader(g.VERTEX_SHADER,`attribute vec3 vertex,normal,color;uniform vec4 q,offset;uniform vec2 size;uniform float facing;uniform vec3 unitTint;varying mediump vec3 rgb;
+shader(g.VERTEX_SHADER,`attribute vec3 vertex,normal,color;uniform vec4 q,offset;uniform vec2 size;uniform float facing;uniform vec3 unitTint;varying mediump vec3 rgb;varying mediump vec2 world;
 vec3 rot(vec3 a){return a+2.*cross(q.xyz,cross(q.xyz,a)+q.w*a);}
 void main(){
  vec3 p=rot(vertex/30000.)*offset.w;p.x*=facing;p+=offset.xyz;
- gl_Position=vec4(p.x*size.x,(p.z+.123*p.y-1.09)*size.y,p.y*.32,1.);
+ world=p.xz;gl_Position=vec4(p.x*size.x,(p.z+.123*p.y-1.09)*size.y,p.y*.32,1.);
  vec3 n=rot(normal);n.x*=facing;float a=max(0.,dot(n,normalize(vec3(-.52,-.65,.8))));
  float b=pow(max(0.,dot(n,normalize(vec3(.35,.56,.7)))),3.);
  float f=pow(max(0.,dot(n,normalize(vec3(-.32,-.85,.45)))),18.);
@@ -25,7 +25,23 @@ void main(){
  if(color.g>.8 && color.r<.25)rgb=vec3(.24,.96,1.);
  rgb*=.77+.23*smoothstep(.0,.24,p.z);
 }`);
-shader(g.FRAGMENT_SHADER,'precision mediump float;varying mediump vec3 rgb;void main(){gl_FragColor=vec4(rgb,1.);}');
+shader(g.FRAGMENT_SHADER,`precision mediump float;
+varying mediump vec3 rgb;varying mediump vec2 world;
+uniform float scan;
+void main(){
+ vec3 c=rgb;
+ if(scan<1.){
+  float rail=floor((world.x+4.)*39.);
+  float noise=fract(sin(rail*3.17)*41.5);
+  float t=scan*1.92+world.y*.34-1.13+.34*noise;
+  if(t<0.)discard;
+  vec3 beam=mix(vec3(.05,.74,.92),vec3(.89,1.,1.),.29+noise*.65);
+  c=mix(beam,rgb,smoothstep(.09,.53,t));
+  c+=vec3(.12,.48,.48)*(1.-smoothstep(.0,.14,t));
+ }
+ gl_FragColor=vec4(c,1.);
+}`);
+const SCAN=g.getUniformLocation(prog,'scan');
 g.linkProgram(prog);g.useProgram(prog);g.enable(g.DEPTH_TEST);
 function decode(s){
  const binary=atob(s), bytes=new Uint8Array(binary.length);
@@ -65,9 +81,22 @@ function checkpoint(){
 let wasHit=false;
 let queued='',queueUntil=0,combo=0,lastPunch=-2,guard=0,freeze=0,attackIndex=0,finishAge=0;
 let vx=0,vy=0,hurtX=0,hurtY=0,phaseX=0,phaseY=0,walkX=0,walkY=0;
+let heading=0,runX=0,runY=0;
+function paceLegs(dt,dx,dy=0){
+ const speed=Math.abs(dx)/dt,enemySpeed=Math.abs(dy)/dt;
+ const approach=(a,b,k)=>mix(a,b,1-Math.exp(-k*dt));
+ walkX=approach(walkX,clamp(speed/.74),20);
+ runX=approach(runX,smooth((speed-1.21)/.99),13);
+ walkY=approach(walkY,clamp(enemySpeed/1.42),16);
+ runY=approach(runY,smooth((enemySpeed-1.3)/1.1),13);
+ phaseX+=Math.abs(dx)/strideLength(runX);phaseY+=Math.abs(dy)/(1.117*strideLength(runY));
+ const turnTo=speed>.14?(dx<0?-180:0):(advance?heading:0);
+ heading+=clamp(turnTo-heading,-dt*1020,dt*1020)
+}
 let flash=0,actionStart=null,enemyStart=null;
 const held=new Set(),moves={punch:[.525,.228,1.49,13],rising:[.604,.264,1.47,16],kick:[.69,.29,1.57,19],jump:[.985,.498,1.66,23],throw:[3.41,1.69,1.39,34]};
 function resetMotion(){
+ heading=runX=runY=previousStep=0;
  queued='';combo=guard=freeze=attackIndex=finishAge=vx=vy=hurtX=hurtY=phaseX=phaseY=walkX=walkY=flash=shake=0;
  actionStart=enemyStart=null;lastPunch=-2;held.clear();wasHit=false
 }
@@ -103,6 +132,7 @@ function play(chosen){
  if(advance)bp=0;
  age=stun=lock=0;ai='wait';cool=.82;action='';particles=[];release();
  mode='fight';main.className='';audioState(true);checkpoint();
+ if(!advance)deploy();
  show(advance?'MOVE RIGHT  ›':'LEVEL '+level,.68)
 }
 function selectPage(n){
@@ -136,10 +166,13 @@ function medkit(){
  checkpoint()
 }
 $('heal').onclick=medkit;
+function deploy(){
+ ai='deploy';age=0;trace=[];sound('deploy')
+}
 function nextEncounter(){
  side=1;advance=false;kit=null;y=x+3.53;bp=maxLife();ai='wait';age=0;cool=.44;
  enemyStart=null;attackIndex=wave-1;walkY=0;vy=0;action='';actionStart=null;elapsed=0;queued='';lock=0;
- checkpoint();show('ENEMY '+wave+' / '+level,.73)
+ deploy();checkpoint();show('ENEMY '+wave+' / '+level,.73)
 }
 function finishEncounter(){
  if(hp&&wave<level){
@@ -173,7 +206,7 @@ $('stick').onlostpointercapture=$('stick').onpointercancel=$('stick').onpointeru
 const direction=()=>clamp(joystick+Number(held.has('right'))-Number(held.has('left')),-1,1);
 const defending=()=>stickGuard||held.has('guard');
 function command(key){
- if(mode!=='fight'||!moves[key]||passTime||advance)return;
+ if(mode!=='fight'||ai==='deploy'||!moves[key]||passTime||advance)return;
  if(action||stun>0||freeze>0){
   if((action&&moves[action][0]-elapsed<.215)||(!action&&stun<.16)){queued=key;queueUntil=clock+.27}
   return
@@ -207,7 +240,7 @@ function damage(d){
 }
 function runRoad(dt){
  const old=x;vx=mix(vx,direction()*2.66,1-Math.exp(-14*dt));x+=vx*dt;
- phaseX+=(x-old)/.766;walkX=mix(walkX,clamp(Math.abs(vx)/1.58),1-Math.exp(-19*dt));
+ paceLegs(dt,x-old);
  if(x>=spawnAt)nextEncounter()
 }
 function follow(dt){
@@ -266,13 +299,19 @@ function update(dt){
   let target=stun>0||defending()?0:direction()*side*2.39;
   vx=mix(vx,target,1-Math.exp(-19*dt));
   x=Math.min(x+vx*dt,y-1.295);
-  if(target>.85&&y-x<1.32)forwardTime+=dt;else forwardTime=0;
+  if(ai!=='deploy'&&target>.85&&y-x<1.32)forwardTime+=dt;else forwardTime=0;
   if(forwardTime>.27){passDir=x;passTime=.001;age=0;ai='wait';sound('move');return}
  }
  if(action==='throw')return;
  const pace=1+Math.min(.36,(level-1)*.0026+(wave-1)*.001);
  const speed=['overhead','slash','thrust'].includes(ai)?pace:1;
- age+=dt*speed;cool-=dt*pace;
+ age+=dt*speed;
+ if(ai==='deploy'){
+  paceLegs(dt,x-oldX);
+  if(age>=.62){ai='wait';age=0;cool=Math.min(cool,.47)}
+  return
+ }
+ cool-=dt*pace;
  if(ai==='wait'){
   const aimSpeed=clamp((y-x-1.315)*9,0,1.38+level*.005+clamp((y-x-1.63)*1.6,0,2.28));
   vy=mix(vy,-aimSpeed,1-Math.exp(-15*dt));
@@ -294,9 +333,8 @@ function update(dt){
   if(age>(ai==='overhead'?1.13:ai==='slash'?.92:.88)){ai='wait';cool=Math.max(.133,.417-.0025*level);age=0}
  }
  const dx=action||stun>0?0:x-oldX,dy=ai==='wait'?y-oldY:0;
- phaseX+=dx/.766;phaseY+=dy/.61;
- walkX=mix(walkX,clamp(Math.abs(dx)/dt/1.58),1-Math.exp(-19*dt));
- walkY=mix(walkY,clamp(Math.abs(dy)/dt/.99),1-Math.exp(-16*dt));
+ paceLegs(dt,dx,dy);
+
  const decay=Math.exp(-10*dt);
  x+=hurtX*(1-decay)/10;y+=hurtY*(1-decay)/10;hurtX*=decay;hurtY*=decay;
  if(!bp||!hp){
@@ -305,7 +343,7 @@ function update(dt){
  if(!action&&stun<=0&&queued&&clock<queueUntil){let k=queued;queued='';command(k)}
 }
 function currentPair(){
- if(advance)return [rig(false,x,clock,stance,walkX,phaseX),null];
+ if(advance)return [locomotion(false,x,clock,phaseX,walkX,runX,heading),null];
  if(passTime){
   const t=passTime/.51;
   const pose=rig(false,x,clock,curve(attacks.jump,.18+.55*t),0,0);
@@ -341,7 +379,10 @@ function currentPair(){
  if(action)a=curve(attacks[action],elapsed);
  else if(hurt)a=curve(attacks.flinch,.382-stun);
  if(ai==='wait'&&guard>.2)b[12]+=guard*16;
- if(ai!=='wait'){
+ if(ai==='deploy'){
+  const land=smooth((age-.11)/.31)-smooth((age-.42)/.20);
+  b[1]-=.136*land;b[2]-=17*land;b[7]+=.142*land;b[12]+=64*land
+ }else if(ai!=='wait'){
   let track=attacks[ai==='hurt'?'recoil':ai], ramp=smooth(age/.092)*smooth((track[track.length-1][0]-age)/.105);
   const animated=curve(track,age);
   b=b.map((v,i)=>mix(v,animated[i],ramp))
@@ -354,8 +395,13 @@ function currentPair(){
   let k=sin(PI*elapsed/moves[action][0])**2;
   a[0]+=k*clamp(y-x-1.31,0,.166)
  }
- let heroPose=rig(false,x,clock,a,action||hurt?0:walkX,phaseX);
- let botPose=rig(true,y,clock,b,ai==='wait'?walkY:0,phaseY);
+ let heroPose=rig(false,x,clock,a,0,0);
+ const stepWeight=smooth(walkX)*(1-smooth(guard));
+ if(!action&&!hurt&&stepWeight>.001)
+  heroPose=blendPose(heroPose,locomotion(false,x,clock,phaseX,walkX,runX,heading),stepWeight);
+ let botPose=rig(true,y,clock,b,0,0);
+ if(ai==='wait'&&walkY>.01)
+  botPose=blendPose(botPose,locomotion(true,y,clock,phaseY,walkY,runY,-180),smooth(walkY)*smooth((y-x-1.34)/.66));
  if(actionStart&&(action||hurt)){
   const wt=smooth((action?elapsed:.382-stun)/.095);
   if(wt<1)heroPose=blendPose(actionStart[0],heroPose,wt)
@@ -420,6 +466,24 @@ function trail(pair,f){
  }
 }
 let portraits=false;
+function spawnBeams(cx,f,t){
+ const opacity=smooth(t/.11)*(1-smooth((t-.27)/.32));
+ if(opacity<.001)return;
+ ctx.save();ctx.translate(W/2+localX(cx)*px,f);ctx.scale(px,px);
+ ctx.globalAlpha=opacity;
+ const halo=ctx.createRadialGradient(0,-1.1,.02,0,-1.1,1.29);
+ halo.addColorStop(0,'#31faff9c');halo.addColorStop(1,'#4edaff00');
+ ctx.fillStyle=halo;ctx.fillRect(-1.3,-2.4,2.6,2.6);
+ for(let n=0;n<36;n++){
+  const dx=sin(n*42.7)*(.63-.22*cos(n*2.57)**2),h=.34+.98*cos(n*5.8)**2;
+  const z=-2.74+3.05*((t*1.8+n*.618)%1);
+  const grad=ctx.createLinearGradient(0,z-h,0,z);
+  grad.addColorStop(0,'#91ffff00');grad.addColorStop(.8,'#62ffff99');grad.addColorStop(.96,'#f5ffff');grad.addColorStop(1,'#66fcff00');
+  ctx.fillStyle=grad;ctx.fillRect(dx,z-h,.008+.016*sin(n)**2,Math.max(0,Math.min(h,h-z)))
+ }
+ ctx.scale(1,.115);ctx.strokeStyle='#beffff';ctx.lineWidth=.032;
+ ctx.beginPath();ctx.arc(0,0,.27+t*1.25,0,PI*2);ctx.stroke();ctx.restore()
+}
 function render(){
  let jitter=shake*Math.sin(shake*110)*.201;
  ctx.clearRect(0,0,W,H);let f=floor();
@@ -435,6 +499,10 @@ function render(){
  }
  for(let bot=0;bot<=1;bot++){
   let pose=pair[bot];if(!pose)continue;
+  const deploying=bot&&(mode==='demo'?demoTime>=88/24&&demoTime<88/24+.62:ai==='deploy'&&mode!=='intro');
+  const t=mode==='demo'?demoTime-88/24:age;
+  g.uniform1f(SCAN,deploying?clamp((t-.084)/.458):1);
+  if(deploying){spawnBeams(pose[0][0],f,t);if(t<.084)continue}
   g.uniform1f(FACING,side);
   g.uniform3fv(TINT,tints[bot&&!['intro','demo'].includes(mode)?(level+wave-2)%5:0]);
   const [bx,,height]=pose[0];
@@ -461,7 +529,7 @@ function render(){
   portraits=true
  }
  for(let p of particles){ctx.strokeStyle=p.color;ctx.lineWidth=1+6*p.life;ctx.beginPath();ctx.moveTo(W/2+localX(p.x)*px,f-p.z*px);ctx.lineTo(W/2+localX(p.x-p.dx*.04)*px,f-(p.z-p.dz*.04)*px);ctx.stroke()}
- const label=mode!=='finish'&&clock<until?event:advance?'›  '+Math.ceil(spawnAt-worldX())+' m':'',ready=!advance&&y-x<=moves.throw[2]&&lock<=0?'ready':'';
+ const label=mode!=='finish'&&clock<until?event:advance?'›  '+Math.ceil(spawnAt-worldX())+' m':'',ready=ai!=='deploy'&&!advance&&y-x<=moves.throw[2]&&lock<=0?'ready':'';
  const life=Math.round(100*bp/maxLife())+'%';
  const ally='LV '+String(level).padStart(2,'0'),foe=advance?'NEXT   '+wave+' / '+level:'KOBALT   '+wave+' / '+level;
  if($('levelTag').textContent!==ally)$('levelTag').textContent=ally;
@@ -472,7 +540,7 @@ function render(){
  if($('enemy').style.width!==life)$('enemy').style.width=life;
  if($('notice').textContent!==label)$('notice').textContent=label;
 
- if($('throw').className!==ready)$('throw').className=ready;
+ if(mode==='fight'&&$('throw').classList.toggle)$('throw').classList.toggle('ready',!!ready);
 }
 let last=performance.now();intro();function tick(now){let dt=Math.min(.09,(now-last)/1000);last=now;while(dt>0.000001){let step=Math.min(dt,1/120);stepWorld(step);dt-=step}render();requestAnimationFrame(tick)}requestAnimationFrame(tick)
 
