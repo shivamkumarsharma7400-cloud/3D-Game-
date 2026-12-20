@@ -47,7 +47,7 @@ const path=require('node:path'),fs=require('node:fs')
  await page.locator('#size').fill('160')
  await page.evaluate(()=>render())
  assert(await page.locator('#heal').evaluate(e=>e.classList.contains('picked')),'medkit highlight')
- const positions=await Promise.all(['stick','punch','kick','jump','guard','throw','heal'].map(id=>center('#'+id)))
+ const positions=await Promise.all(['stick','punch','kick','jump','guard','throw','heal','dodge','ultimate'].map(id=>center('#'+id)))
  for(const [i,[x,y,width]] of positions.entries()){
   assert(x>=width/2&&x<=1024-width/2&&y>=width/2&&y<=480-width/2)
   for(const [a,b,w] of positions.slice(i+1))assert(Math.hypot(x-a,y-b)>=(width+w)/2-.5,'overlap after drop')
@@ -58,51 +58,50 @@ const path=require('node:path'),fs=require('node:fs')
  await tap('#next');await tap('#next');await tap('#next');await tap('#next')
  assert.equal(await page.locator('#grid button:last-child').innerText().then(x=>x.split('\n')[0]),'100')
  await tap('#select .close')
- await page.evaluate(()=>{selectPage(0)})
- await tap('#grid button:nth-child(3)')
- await page.evaluate(()=>render())
- await tap('#pause');await tap('#start')
- assert.equal(await page.evaluate(()=>mode),'fight')
- assert.equal(await page.evaluate(()=>level),3)
+ await tap('#story');await capture('story');await tap('#chapters .close')
+ await tap('#forge');await capture('shop');await tap('#shop .close')
+ await tap('#help');await capture('controls');await tap('#skills');await capture('guide');await tap('#tech .close')
+ for(let j=0;j<10;j++){
+  await page.evaluate(j=>{
+   play((j+1)*10);wave=level;encounter();ai='wait';render()
+  },j)
+  await capture('boss'+j)
+ }
+ await page.evaluate(()=>{profile.save=null;profile.level=1;persist();intro();render()})
+ await tap('#endless');assert.equal(await page.evaluate(()=>route),'survival')
+ await tap('#pause');await tap('#home')
+ await tap('#practice');await tap('#bots button:nth-child(4)');await capture('training')
+ await tap('#trainingStart')
+ assert.equal(await page.evaluate(()=>route),'training')
  await page.waitForFunction(()=>!document.getElementById('theme').paused&&document.getElementById('theme').currentTime>0,null,{polling:100,timeout:6000})
- let trailStart=-1,healed=false,stick=false,seen=false
- const len=525
+ const len=450
  for(let i=0;i<len;i++){
   await page.evaluate(i=>{window.n=i},i)
-  const [road,enemy]=await page.evaluate(()=>[advance,wave])
-  if(i===19||i===45||i===79){
-   if(i!==19)await page.mouse.up()
-   const [x,y,w]=await center('#stick')
-   await page.mouse.move(x+w*(i===19?-.104:i===45?-.32:.32),y);await page.mouse.down()
-  }
-  if(i===101)await page.mouse.up()
-  if(i>=164&&enemy===1&&i%23===3)await tap('#kick')
-  if(road&&trailStart<0)trailStart=i
-  if(road&&i-trailStart>=8&&!stick){
-   const b=await page.locator('#stick').boundingBox()
-   await page.mouse.move(b.x+b.width*.82,b.y+b.height*.5);await page.mouse.down();stick=true
-  }
-  if(road&&!healed&&await page.isVisible('#heal')){
-   await page.mouse.up();await tap('#heal');healed=true;stick=false
-  }
-  if(!road&&enemy>1){
-   if(stick){await page.mouse.up();stick=false}
-   if(!seen){seen=true;assert.equal(await page.evaluate(()=>hp),100)}
-   if(i===450)await tap('#jump')
-  }
+  if(i===33||i===39)await tap('#punch')
+  if(i===45||i===99)await tap('#kick')
+  if(i===128)await tap('#ultimate')
+  if(i===185){await tap('#pause');await tap('#home');await tap('#story');await tap('#chapterNext');await tap('#chapterNext');await tap('#chapterPlay')}
+  if(i===219||i===255)await tap('#jump')
+  if(i===291){await tap('#pause');await tap('#home');await tap('#endless')}
+  if(i===328||i===334)await tap('#punch')
+  if(i===340||i===392)await tap('#kick')
+  if(i===411)await tap('#jump')
   const state=await page.evaluate(()=>{
    for(let j=0;j<4;j++)stepWorld(1/120)
-   render();return [mode,hp,bp,action,ai,wave,g.getError()]
+   render();return [mode,hp,bp,action,ai,wave,g.getError(),route,hitHistory]
   })
   if(i%20===0)console.log(i,state)
   assert.equal(state[6],0);assert.deepEqual(errors,[])
+  if(i===60)assert.equal(state[3],'rising')
+  if(i===150)assert.equal(state[3],'ultimate')
+  if(i===198)assert.equal(await page.evaluate(()=>!!wing&&level===21),true)
+  if(i===303)assert.equal(state[7],'survival')
   await capture(String(i).padStart(4,'0'))
  }
- assert(healed&&seen,'Expected a pickup and second opponent')
  // Reproduce the same synthesized effects on the simulation clock for the preview.
  await page.evaluate(src=>{window.audioSource=src},fs.readFileSync('assets/sound.js','utf8'))
  const pcm=await page.evaluate(async()=>{
-  const offline=new OfflineAudioContext(1,44100*17.5,44100)
+  const offline=new OfflineAudioContext(1,44100*15,44100)
   const src=window.audioSource
   const body=src.slice(src.indexOf('function sound(type)')).replace('music.currentTime','at')
   const playSound=new Function('music','noiseBuffer','muted','at','kind',body+';sound(kind)')
@@ -116,7 +115,7 @@ const path=require('node:path'),fs=require('node:fs')
  fs.writeFileSync('out/capture/effects.pcm',Buffer.from(pcm,'base64'))
  await page.reload()
  await page.evaluate(()=>render())
- assert.deepEqual(await page.evaluate(()=>[level,wave]),[3,2])
+ assert.deepEqual(await page.evaluate(()=>[level,wave]),[21,1])
  console.log('Campaign checkpoint survived reload')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

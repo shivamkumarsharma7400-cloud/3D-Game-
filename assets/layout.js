@@ -1,11 +1,11 @@
 'use strict';
 // Centres are fractions of the display. Diameters are relative to the short edge.
 (()=>{
- const ids=['stick','jump','punch','kick','guard','throw','heal'];
- const titles=['Joystick','Jump','Punch','Kick','Guard','Throw','Medkit'];
+ const ids=['stick','jump','punch','kick','guard','throw','heal','dodge','ultimate'];
+ const titles=['Joystick','Jump','Punch','Kick','Guard','Throw','Medkit','Dodge','Ultimate'];
  const defaults=()=>[
   [.045+.135*H/W,.795,27],...[ [8.5,40.4,14],[9,23.4,18],[26.75,14.15,15.5],
-  [26,30.4,12],[10.5,8.1,10.8]].map(([x,y,d])=>[.962-x*.01*H/W,1-y*.01,d]),[.5,.88,12]
+  [26,30.4,12],[10.5,8.1,10.8]].map(([x,y,d])=>[.962-x*.01*H/W,1-y*.01,d]),[.5,.88,12],[.962-.408*H/W,.752,12],[.962-.247*H/W,.542,14]
  ].map(([u,v,d])=>({u,v,d,s:100}));
  let active=0,drag=null,config,editing=false;
  function within(p){

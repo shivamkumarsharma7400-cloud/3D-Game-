@@ -1,8 +1,18 @@
-# Counter 2.1 • The Long Road
+# Counter — Rise of the Machines · 3.0
 
-A single-player, offline, landscape 3D fighting game. Rin battles successive Kobalt units along a scrolling road. All 100 levels are open. Level N contains N successive opponents. Five palettes alternate as the campaign proceeds. Later encounters increase health and attack speed, and overhead attacks join slashes and thrusts from level 3.
+An offline 3D fighting game for Android. Rin fights to reclaim ten districts. The Rise package installs alongside Counter 2.1 because GitHub Actions uses temporary test signing keys. It has its own local saves.
 
-## Playing
+## Play
+
+- Story opens the chapter map. Levels allows direct selection of all 100 stages. Level N has N waves. From level 4 a second ranged enemy joins selected waves. The final wave of each tenth stage is a district boss.
+- Training lets you select any of ten chassis and optionally fight their boss variant. Rin regenerates, cannot die and starts with full power. A KO restarts the drill. Training does not grant coins.
+- Survival spawns waves automatically. Every third wave can have backup and every tenth has a boss. Get 12 HP between waves. Best kills persist. Both side modes leave the campaign checkpoint intact.
+- Spend coins earned in combat on attack, max HP, stamina or speed. Each has five ranks.
+- Rule-based enemy tactics respond to repeated hits, retreating and blocking. Ten enemy designs share a base rig with distinct armor meshes, scale and stats.
+
+## Combat
+
+Land punch twice to launch, then kick for a spinning comet or punch again to juggle. Enter up to two follow-up inputs during a move. Kick after a jump hit or comet for a ground strike. Dodge just before impact for slow motion. Guard at contact for a parry. Punch immediately after blocking for a counter. Gold is power for the lightning button. Blue is stamina. Keyboard adds I for dodge and U for ultimate. Controls and Combat guide are available in the game.
 
 Open Settings on the title or pause screen. Drag any control, including the medkit, and adjust its size from 70% to 160%. Save persists the layout on this device. Cancel discards edits and Reset restores defaults in the editor. Overlapping controls slide to a free position. Tilt slightly to walk or farther to sprint. The character turns to face the direction of travel. A blue scan brings each opponent into play over 0.62 seconds. Movement remains available during the scan.
 
@@ -17,7 +27,7 @@ Keyboard controls are A/D or arrow keys, S for guard, J for punch, K for kick, S
 
 Open assets/index.html in a WebGL browser. The Android package requires Android 8 or later with a WebGL-capable Android System WebView. It uses bundled assets and no network permission. Blender-origin geometry is indexed, and action curves, two-bone inverse kinematics and quaternion interpolation drive movement.
 
-Run node test.cjs for simulated gameplay and campaign checks. These include 5,050 encounter transitions with forced knockouts, actual combat simulation, healing, retreat, pursuit, and retry. The tests do not benchmark phones. For a local Android test build install Java 17, zip, Android SDK platform 35 and Build Tools 35.0.0. Set ANDROID_HOME and run bash build.sh. The unsigned source tree contains no signing credentials. CI generates temporary test keys. Uninstall differently signed earlier releases before installing. This clears local saves.
+Run node test.cjs for simulated gameplay and campaign checks. These include 5,050 encounter transitions with forced knockouts, actual combat simulation, healing, retreat, pursuit, retry, combos, perfect defense, bosses and mode isolation. The tests do not benchmark phones. For a local Android test build install Java 17, zip, Android SDK platform 35 and Build Tools 35.0.0. Set ANDROID_HOME and run bash build.sh. The unsigned source tree contains no signing credentials. CI generates temporary test keys. Uninstall differently signed earlier releases before installing. This clears local saves.
 
 GitHub Actions builds the signed test APK on push. Download Counter-Android from a successful run. A manual run or a commit containing [capture] also runs the packaged web game in headless Chrome and records a scripted fixed-step playthrough. The frame sequence is sampled at 30 fps and does not measure hardware frame rate.
 

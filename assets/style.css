@@ -65,3 +65,39 @@ main.editing #panel{display:none}
 #editor #apply{background:#bf2343;min-width:15vh}
 #editor #reset{background:transparent;color:#ffda95}
 @media(max-aspect-ratio:3/2){#editor{gap:1vh}#editor input{width:17vw}#editor button{padding:0 1.4vh}}
+#story{position:absolute;left:3.6vw;top:5vh;border-radius:5vh;min-width:19vh}
+#panel img{width:12vh;border-radius:3vh}
+h1{font-size:9vh;margin-top:1vh}
+#caption{margin:.8vh 0 2vh;font-size:2.65vh}
+#modes{width:46vh}
+#modes button{height:8.2vh;background:#242335ed;color:white;flex:1;font-size:2.65vh}
+#record{display:block;color:#f5cd91;font-size:2vh}
+#modes #forge{width:100%;background:#513a33;color:#ffdb8e;margin:1.4vh 0 1vh}
+#legend div{width:14.5vh}#legend{gap:.7vh;margin:1.6vh 0}
+#guide p{margin:1vh 0 2vh;font-size:2.6vh}
+#guide h2{margin:0 0 1vh}
+#guide #skills,.red{background:#b82543;min-width:34vh}
+article p{max-width:83%;line-height:1.5}
+.manual{display:grid;grid-template-columns:1fr 1fr;gap:2vh 4vh;width:90%;text-align:left;font:500 2.65vh/1.37 Arial}
+.manual b{display:block;color:#ffd990;font-size:3vh;margin-bottom:.7vh}
+#chapterName{min-width:56vh;font:italic 900 4vh Arial;color:#ffdc92}
+#bank{color:#ffd077;font-size:4vh}
+.choices{display:grid;grid-template-columns:repeat(5,1fr);gap:1.6vh;margin:3vh}
+.choices button{font-size:2.55vh;height:11vh;width:21vh;background:#333547}
+.choices button.chosen{background:#ba2141}
+.choices small{display:block;color:#ffdb8e;margin-top:1vh}
+#shop .choices{grid-template-columns:1fr 1fr}
+#shop button:not(.close){width:39vh;height:14vh}
+#champion{width:3.7vh;height:3.7vh;vertical-align:middle;accent-color:#bd2644}
+#meters,#wingTag{position:absolute;top:13vh;left:14.5vh;width:25%;display:grid;gap:.55vh}
+#meters div{background:#26212fdb;border-radius:.6vh;overflow:hidden;height:1.45vh}
+#meters i{display:block;height:100%;background:linear-gradient(90deg,#1b8cce,#7cf4fd)}
+#meters #charge{background:linear-gradient(90deg,#ff8631,#ffe791)}
+#streak,#wingTag,section small,#notice{color:white;text-shadow:0 1px 3px #101223,0 0 4px #12152c}
+#wingTag{left:auto;right:14.5vh;text-align:right;font-size:2.46vh}
+#streak{font:bold italic 3vh Arial}
+#dodge{width:12vh;height:12vh}
+#ultimate{width:14vh;height:14vh;color:#ffdb88;border-color:#b6956b}
+#ultimate.full{color:white;background:#d47a13;box-shadow:inset 0 0 0 .7vh #ffe581}
+header section:nth-child(2),header section:nth-child(2) small{transform:scaleX(-1)}
+#notice{top:15%}

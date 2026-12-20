@@ -4,7 +4,7 @@
 <header>
  <section><div><i id="hero"></i></div><canvas id="rinFace" width="110" height="110"></canvas><small id="levelTag"></small></section>
  <section><div><i id="enemy"></i></div><canvas id="botFace" width="110" height="110"></canvas><small id="enemyTag"></small></section>
-</header>
+<div id="meters"><div><i id="stam"></i></div><div><i id="charge"></i></div><span id="streak"></span></div><div id="wingTag"></div></header>
 <button id="pause" aria-label="Pause">Ⅱ</button>
 <div id="notice"></div>
 <div id="stick" role="group" aria-label="Move left or right. Up to jump, down to guard"><s></s><s></s><s></s><s></s><b id="knob"></b></div>
@@ -14,18 +14,31 @@
 <button id="kick" aria-label="Kick"><svg viewBox="0 0 64 64"><circle cx="19" cy="11" r="7"/><path d="m20 21 10 15 3 22m-4-22 12-5 17-15M7 15 9 30l11-10 12 4 3-9" stroke-width="7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="m15 22 8-6 13 18-10 6Z"/></svg></button>
 <button id="throw" aria-label="Suplex throw"><svg viewBox="0 0 64 64"><path d="m28 5 7 14 15-9-5 16 16 3-14 9 10 14-19-6-7 14-6-14-17 6 8-15-14-7 16-4-7-16 13 9Z"/><circle cx="32" cy="33" r="8" fill="#583f3e"/></svg></button>
 <button id="guard" aria-label="Guard"><svg viewBox="0 0 64 64"><path d="M32 4 9 13v16c1 14 9 24 23 31 14-7 22-17 23-31V13Zm0 8 16 6v11Q47 43 32 51Z" fill-rule="evenodd"/></svg></button>
-</nav>
+<button id="dodge" aria-label="Dodge"><svg viewBox="0 0 64 64"><path fill="none" d="M30 13 11 32l19 19m23-38L34 32l19 19" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button id="ultimate" aria-label="Ultimate"><svg viewBox="0 0 64 64"><path d="M37 2 9 36h18l-3 26 31-38H36z"/></svg></button></nav>
 <button id="heal" aria-label="Use medkit" hidden>✚</button>
 <div id="panel"><button id="settings"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7h18M3 17h18" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="7" r="3"/><circle cx="16" cy="17" r="3"/></svg>Settings</button><img src="badge.png" alt=""><h1>COUNTER</h1><p id="caption">THE LONG ROAD</p>
-<button id="start">FIGHT</button><button id="levels">LEVELS</button>
+<button id="story">Story</button><button id="start">FIGHT</button><button id="levels">LEVELS</button>
+<div id="modes"><div class="row"><button id="practice">Training</button><button id="endless">Survival <span id="record"></span></button></div><button id="forge"><span id="wallet"></span></button></div>
 <div class="row"><button id="demo">Watch demo</button><button id="help">Controls</button><button id="mute">Sound on</button></div>
 <button id="home">Main menu</button>
 </div>
 <article id="select" hidden><h2>Choose level</h2><div id="grid"></div><div class="row"><button id="prev">‹</button><strong id="page"></strong><button id="next">›</button></div><button class="close" aria-label="Close">×</button></article>
-<article id="guide" hidden><h2>Controls</h2><div id="legend"></div>
+<article id="guide" hidden><h2>Controls</h2><button id="skills">Combat guide  ›</button><div id="legend"></div>
 <p>Tilt slightly to walk, push farther to run. Use Settings to move and resize controls. Keep moving past a foe to dodge through. Walk right after each knockout. Tap ✚ near a kit to heal, or pass it by.</p>
 <small>Volatile Reaction · Kevin MacLeod (incompetech.com)<br>CC BY 4.0 · creativecommons.org/licenses/by/4.0/ · edited loop</small><button class="close" aria-label="Close">×</button></article>
+<article id="tech" hidden><h2>Combat guide</h2><div class="manual">
+<div><b>Comet kick</b>Land Punch → Punch → Kick. Queue the next two inputs during the first punch.</div>
+<div><b>Juggle &amp; stomp</b>Double punch lifts the target. Punch again in the air. Kick a downed bot after a jump or comet.</div>
+<div><b>Perfect dodge</b>Tap « just before impact for two seconds of slow motion. Move to steer.</div>
+<div><b>Parry &amp; counter</b>Hold shield to block, then punch. Block at impact to stun and weaken the enemy.</div>
+<div><b>Overdrive</b>Build gold power with hits and parries. Tap the lightning bolt at full charge.</div>
+<div><b>Stamina</b>Blue refills between attacks. Change moves when a bot reads you. Jump and comet hit both foes.</div>
+</div><button class="close">×</button></article>
+<article id="shop" hidden><h2>Rin · Upgrades</h2><strong id="bank"></strong><div class="choices"><button id="skill0"></button><button id="skill1"></button><button id="skill2"></button><button id="skill3"></button></div><p>Each rank adds 9% attack, 10 HP, 8 stamina or 4% speed.</p><button class="close">×</button></article>
+<article id="dojo" hidden><h2>Training</h2><div id="bots" class="choices"></div><label><input id="champion" type="checkbox"> Boss variant</label><p>Infinite retries · Health regenerates · Start with full power</p><button class="red" id="trainingStart">START TRAINING</button><button class="close">×</button></article>
+<article id="chapters" hidden><h2>Rise of the Machines</h2><p>The machines seized every city. Rin is humanity’s last fighter.</p><div class="row"><button id="chapterBack">‹</button><strong id="chapterName"></strong><button id="chapterNext">›</button></div><p id="objective"></p><button id="chapterPlay" class="red"></button><button class="close">×</button></article>
 <aside id="editor" hidden><div><strong id="controlName"></strong><small>Drag to move</small></div><label>Size <input id="size" aria-label="Control size" type="range" min="70" max="160" step="5"><output id="percent"></output></label><button id="reset">Reset</button><button id="cancel">Cancel</button><button id="apply">Save</button></aside>
 <div id="rotate">Rotate your phone to play</div></main>
 <audio id="theme" loop preload="auto" src="battle.mp3"></audio>
-<script src="actors.js"></script><script src="motion.js"></script><script src="sound.js"></script><script src="game.js"></script><script src="layout.js"></script></body></html>
+<script src="actors.js"></script><script src="motion.js"></script><script src="sound.js"></script><script src="rise.js"></script><script src="world.js"></script><script src="game.js"></script><script src="layout.js"></script></body></html>
