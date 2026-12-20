@@ -31,3 +31,9 @@ Local build requirements are Bash, Java 17, zip, Android SDK platform 35 and Bui
 ## Artwork and implementation
 
 assets/actors.js contains interleaved vertices, normals, colors and transform tracks for 35 animated parts at 24 fps, exported from an original Blender scene. assets/game.js contains the renderer, controls, match state, enemy behavior and procedural audio. The playable match uses sections of the authored motions. The cinematic video uses separate lighting, effects, camera work and stereo sound.
+
+## Version 1.1
+
+Live combat now uses continuous pose curves and two-bone inverse kinematics for arms and legs. A second punch queued during recovery chains into a rising strike. The robot varies between a slash and a thrust. The throw, recovery and demo sample the Blender animation with interpolated rotations. The renderer uses indexed meshes and cached floor artwork.
+
+A manual workflow run, or a push whose commit message includes `[capture]`, also captures the packaged web assets in Chrome. The optional preview is a fixed-step simulation at 30 samples per second. It does not measure Android hardware performance.

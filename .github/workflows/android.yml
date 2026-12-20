@@ -28,3 +28,16 @@ jobs:
             out/Counter.apk.sha256
           if-no-files-found: error
           retention-days: 30
+      - name: Capture the packaged game in headless Chrome
+        if: contains(github.event.head_commit.message, '[capture]') || github.event_name == 'workflow_dispatch'
+        run: |
+          npm install --no-save --ignore-scripts playwright-core@1.51.1
+          mkdir -p out/web out/capture
+          unzip -qq out/Counter.apk 'assets/*' -d out/web
+          CHROME_BIN="$(command -v google-chrome)" node replay.cjs
+      - uses: actions/upload-artifact@v4
+        if: contains(github.event.head_commit.message, '[capture]') || github.event_name == 'workflow_dispatch'
+        with:
+          name: Counter-Gameplay
+          path: out/capture
+          retention-days: 2
