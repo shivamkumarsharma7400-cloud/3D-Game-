@@ -41,8 +41,8 @@ void main(){
  }
  gl_FragColor=vec4(c,1.);
 }`);
-const SCAN=g.getUniformLocation(prog,'scan');
 g.linkProgram(prog);g.useProgram(prog);g.enable(g.DEPTH_TEST);
+const SCAN=g.getUniformLocation(prog,"scan");
 function decode(s){
  const binary=atob(s), bytes=new Uint8Array(binary.length);
  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
@@ -85,7 +85,7 @@ let heading=0,runX=0,runY=0;
 function paceLegs(dt,dx,dy=0){
  const speed=Math.abs(dx)/dt,enemySpeed=Math.abs(dy)/dt;
  const approach=(a,b,k)=>mix(a,b,1-Math.exp(-k*dt));
- walkX=approach(walkX,clamp(speed/.74),20);
+ walkX=approach(walkX,clamp(speed/.42),20);
  runX=approach(runX,smooth((speed-1.21)/.99),13);
  walkY=approach(walkY,clamp(enemySpeed/1.42),16);
  runY=approach(runY,smooth((enemySpeed-1.3)/1.1),13);
@@ -192,7 +192,7 @@ function stickMotion(e){
  let r=$('stick').getBoundingClientRect(),dx=(e.clientX-r.left-r.width/2)/(r.width*.34),dy=(e.clientY-r.top-r.height/2)/(r.height*.34);
  const mag=Math.max(1,Math.hypot(dx,dy));dx/=mag;dy/=mag;
  joystick=Math.abs(dx)<.14?0:clamp(dx*1.27,-1,1);
- $('knob').style.transform='translate('+(dx*r.width*.27)+'px,'+(dy*r.width*.27)+'px)';
+ $('knob').style.transform='translate('+(dx*$('stick').offsetWidth*.27)+'px,'+(dy*$('stick').offsetWidth*.27)+'px)';
  if(dy<-.68&&!stickJump)command('jump');stickJump=dy<-.48;
  stickGuard=dy>.65
 }
