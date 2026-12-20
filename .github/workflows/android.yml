@@ -1,0 +1,31 @@
+name: Build Counter APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install platform and build tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Check gameplay
+        run: node test.cjs
+      - name: Build and verify signed test package
+        run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Counter-Android
+          path: |
+            out/Counter.apk
+            out/Counter.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
