@@ -30,3 +30,17 @@ for (const hz of [30,60,90,120]){
  console.log(hz+' Hz throw sample: max root step '+maxRootStep.toFixed(3)+' m')
 }
 play();cool=5;tap('punch');step(25);tap('punch');step(12);assert.equal(action,'rising')
+for(const bot of [false,true]){
+ play();x=-.69;y=.69;cool=.01
+ if(bot){bp=10;tap('kick')}else hp=5
+ let first=null,last=null
+ for(let i=0;i<135;i++){
+  step(1)
+  if(mode!=='finish')continue
+  const pose=currentPair()[+bot]
+  if(!first)first=pose[0]
+  last=pose[0]
+  assert(pose.every(v=>v.every(Number.isFinite)))
+ }
+ console.log(bot,first.slice(0,3),last.slice(0,3));assert(last[2]<.33 && (last[0]-first[0])*(bot?1:-1)>.5)
+}

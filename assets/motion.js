@@ -147,3 +147,36 @@ function rig(bot,cx,t,pose,stride,phase){
  }
  return out
 }
+
+// Preserve the skeleton through the knockout. Turn the whole body away from
+// the hit, use the lowest landmark as floor contact, then settle the bounce.
+function knockdown(start,bot,t){
+ if(start[0][2]<.28)return start;
+ const s=bot?1:-1,root=start[0],scale=bot?1.117:1;
+ const settle=smooth((t-.42)/.378);
+ const target=rig(bot,0,0,bot?[0,.95,3,-144-31*settle,-.37,-.44,-.02,-.44,-.29+.34*settle,.123,.194-.164*settle,.123,-120]:
+ [0,.914,-3,-46+37*settle,.257,-.411,.023,-.46,-.264+.244*settle,.11,.148-.188*settle,.11,0],0,0);
+ // Offset final leg depths so the feet land separately.
+ const folded=blendPose(start,target,smooth(t/.395));
+ const turnTime=clamp(t/.572);
+ const angle=88*turnTime**1.57+5*sin(turnTime*PI);
+ const rotation=orient(s*angle,0);
+ const landing=clamp((t-.572)/.24),bounce=.112*sin(PI*landing);
+ const drift=(1-(1-clamp(t/.72))**2)*.93;
+ const centre=clamp(root[0]+s*drift,-1.924,1.924);
+ const result=folded.map((b,i)=>{
+  const delta=turn(rotation,sub(b,folded[0]));
+  const q=product(rotation,b.slice(3,7));
+  return [centre+delta[0],b[1],delta[2],...q,bot&&i===15?b[7]*(1-smooth(t/.25)):b[7]]
+ });
+ let low=Infinity;
+ for(let i=0;i<result.length;i++){
+  const bone=result[i],name=names[(bot?19:0)+i];
+  if(/Silk|Ponytail|Blade/.test(name))continue;
+  const radius=name.endsWith('Head')?.143:name.endsWith('Pelvis')?.17:name.includes('Foot')?.11:.092;
+  low=Math.min(low,bone[2]-radius*scale)
+ }
+ const rise=mix(root[2],-low,smooth(t/.15))+.123*sin(turnTime*PI)+bounce;
+ for(const v of result)v[2]+=rise;
+ return result
+}
